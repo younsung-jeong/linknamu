@@ -14,7 +14,15 @@ const globalForMongo = globalThis as unknown as {
 export async function getClicksCollection(): Promise<Collection<ClickDoc> | null> {
   if (!uri) return null;
   if (!globalForMongo._mongoClientPromise) {
-    globalForMongo._mongoClientPromise = new MongoClient(uri).connect();
+    globalForMongo._mongoClientPromise = new MongoClient(uri, {
+      serverSelectionTimeoutMS: 5000,
+    })
+      .connect()
+      .catch((error) => {
+        // 연결에 실패하면 다음 요청에서 다시 시도하도록 캐시를 비움
+        globalForMongo._mongoClientPromise = undefined;
+        throw error;
+      });
   }
   const client = await globalForMongo._mongoClientPromise;
   return client.db(dbName).collection<ClickDoc>("clicks");

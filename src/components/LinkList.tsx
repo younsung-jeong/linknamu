@@ -4,14 +4,20 @@ import { useEffect, useState } from "react";
 import type { LinkItem } from "@/data/profile";
 import LinkCard from "./LinkCard";
 
-export default function LinkList({ links }: { links: LinkItem[] }) {
-  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+type Counts = Record<string, number>;
 
+export default function LinkList({ links }: { links: LinkItem[] }) {
+  // 서버에서 받은 클릭 수 (받기 전에는 비어 있어 0회로 표시)
+  const [serverCounts, setServerCounts] = useState<Counts>({});
+  // 이 화면에서 누른 횟수 (데이터를 받기 전에 눌러도 사라지지 않도록 따로 보관)
+  const [localClicks, setLocalClicks] = useState<Counts>({});
+
+  // 페이지가 열릴 때 모든 링크의 클릭 수를 한 번에 가져오기
   useEffect(() => {
     fetch("/api/clicks")
-      .then((res) => res.json())
-      .then((data: { counts: Record<string, number> }) => setCounts(data.counts))
-      .catch(() => setCounts(null));
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data: { counts: Counts }) => setServerCounts(data.counts ?? {}))
+      .catch(() => {}); // 실패하면 0회 그대로 유지
   }, []);
 
   const recordClick = (id: string) => {
@@ -21,9 +27,14 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
       typeof navigator.sendBeacon === "function" &&
       navigator.sendBeacon("/api/clicks", new Blob([body], { type: "application/json" }));
     if (!sent) {
-      fetch("/api/clicks", { method: "POST", body, keepalive: true }).catch(() => {});
+      fetch("/api/clicks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
     }
-    setCounts((prev) => (prev ? { ...prev, [id]: (prev[id] ?? 0) + 1 } : prev));
+    setLocalClicks((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
   };
 
   return (
@@ -33,7 +44,7 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
           <LinkCard
             title={link.title}
             url={link.url}
-            count={counts ? (counts[link.id] ?? 0) : undefined}
+            count={(serverCounts[link.id] ?? 0) + (localClicks[link.id] ?? 0)}
             onClick={() => recordClick(link.id)}
           />
         </li>
