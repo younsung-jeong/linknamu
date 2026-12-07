@@ -12,11 +12,13 @@ export default function LinkCard({ title, url, count, onClick }: Props) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClick}
-      className="flex w-full items-center justify-between rounded-2xl border border-zinc-200 bg-white px-5 py-4 font-medium shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 dark:border-zinc-700 dark:bg-zinc-900"
+      className="group relative flex min-h-[60px] w-full items-center justify-center rounded-[22px] border border-white/70 bg-white/45 px-14 py-4 text-[15px] font-semibold shadow-[0_6px_24px_-10px_rgba(150,85,50,0.25)] backdrop-blur-xl transition duration-300 ease-out hover:-translate-y-px hover:bg-white/65 hover:shadow-[0_10px_28px_-10px_rgba(150,85,50,0.32)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 active:translate-y-0 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[0_6px_24px_-10px_rgba(0,0,0,0.6)] dark:hover:bg-white/[0.1]"
     >
-      <span>{title}</span>
+      <span className="truncate">{title}</span>
       {count !== undefined && (
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">{count.toLocaleString()}회</span>
+        <span className="absolute right-5 text-xs font-medium tabular-nums text-stone-400 dark:text-stone-500">
+          {count.toLocaleString()}
+        </span>
       )}
     </a>
   );

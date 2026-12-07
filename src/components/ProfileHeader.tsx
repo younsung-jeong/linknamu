@@ -5,16 +5,18 @@ type Props = { name: string; bio: string; image: string };
 export default function ProfileHeader({ name, bio, image }: Props) {
   return (
     <header className="flex flex-col items-center text-center">
-      <Image
-        src={image}
-        alt={`${name} 프로필 사진`}
-        width={112}
-        height={112}
-        priority
-        className="h-28 w-28 rounded-full border-2 border-zinc-200 object-cover dark:border-zinc-700"
-      />
-      <h1 className="mt-4 text-xl font-bold">{name}</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{bio}</p>
+      <div className="rounded-full bg-gradient-to-b from-white to-orange-100 p-1 shadow-[0_18px_40px_-12px_rgba(166,94,56,0.45),0_2px_6px_rgba(166,94,56,0.12)] dark:from-stone-600 dark:to-stone-800 dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)]">
+        <Image
+          src={image}
+          alt={`${name} 프로필 사진`}
+          width={120}
+          height={120}
+          priority
+          className="h-[120px] w-[120px] rounded-full object-cover"
+        />
+      </div>
+      <h1 className="mt-6 text-2xl font-bold tracking-tight">{name}</h1>
+      <p className="mt-2 text-[15px] text-stone-500 dark:text-stone-400">{bio}</p>
     </header>
   );
 }
