@@ -14,7 +14,7 @@ export type Profile = {
 // 프로필과 링크는 여기서 수정하세요.
 export const profile: Profile = {
   name: "정윤성",
-  bio: "세계 최강 바이브 코더",
+  bio: "초보 바이브코더",
   image: "/profile.jpg",
   links: [
     { id: "github", title: "GitHub", url: "https://github.com/younsung-jeong" },
